@@ -1,3 +1,8 @@
+
+
+<img width="1536" height="814" alt="Screenshot 2026-04-23 at 10 22 03 PM" src="https://github.com/user-attachments/assets/835d3b9a-07c1-4f5b-acac-925bffea5e60" />
+<img width="1536" height="814" alt="Screenshot 2026-04-23 at 10 22 09 PM" src="https://github.com/user-attachments/assets/4fcc0354-bc7a-4762-a3fb-0bcd31051466" />
+<img width="1536" height="814" alt="Screenshot 2026-04-23 at 10 22 13 PM" src="https://github.com/user-attachments/assets/139c3a4e-ce4a-4cea-85ec-870329edc7e9" />
 # Stock Strength Scanner
 
 A small Rails app for ranking watchlist names by relative strength and relative weakness versus `SPY`.
