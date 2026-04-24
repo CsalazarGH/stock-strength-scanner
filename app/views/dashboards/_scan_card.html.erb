@@ -1,0 +1,46 @@
+<article class="scan-card">
+  <div class="scan-head">
+    <div>
+      <div class="scan-symbol"><%= signal.symbol %></div>
+      <div class="scan-company"><%= signal.company_name %></div>
+    </div>
+
+    <div class="score-chip <%= signal.bias %>">
+      <%= signal.bias.to_s.upcase %> <%= signal.score.round(1) %>
+    </div>
+  </div>
+
+  <div class="scan-meta">
+    <div class="metric">
+      <span class="metric-label">Price</span>
+      <span class="metric-value"><%= number_to_currency(signal.price) %></span>
+    </div>
+
+    <div class="metric">
+      <span class="metric-label">Day</span>
+      <span class="metric-value <%= signal.day_change_pct >= 0 ? "positive" : "negative" %>">
+        <%= number_to_percentage(signal.day_change_pct, precision: 2) %>
+      </span>
+    </div>
+
+    <div class="metric">
+      <span class="metric-label">D1 RS</span>
+      <span class="metric-value <%= signal.d1_relative_strength >= 0 ? "positive" : "negative" %>">
+        <%= number_to_percentage(signal.d1_relative_strength, precision: 2) %>
+      </span>
+    </div>
+
+    <div class="metric">
+      <span class="metric-label">M5 RS</span>
+      <span class="metric-value <%= signal.m5_relative_strength >= 0 ? "positive" : "negative" %>">
+        <%= number_to_percentage(signal.m5_relative_strength, precision: 2) %>
+      </span>
+    </div>
+  </div>
+
+  <div class="scan-signals">
+    <% signal.signal_labels.each do |label| %>
+      <span class="signal-chip"><%= label %></span>
+    <% end %>
+  </div>
+</article>

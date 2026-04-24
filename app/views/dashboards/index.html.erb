@@ -1,0 +1,13 @@
+<div
+  class="page-shell"
+  data-controller="dashboard"
+  data-dashboard-refresh-url-value="<%= dashboard_refresh_path %>"
+  data-dashboard-refresh-every-value="<%= @dashboard[:refresh_every] %>">
+  <div class="flash-stack">
+    <% flash.each do |type, message| %>
+      <div class="flash <%= type %>"><%= message %></div>
+    <% end %>
+  </div>
+
+  <%= render "content", dashboard: @dashboard %>
+</div>

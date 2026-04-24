@@ -1,0 +1,196 @@
+<div class="content-stack" data-dashboard-target="content">
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Relative Strength Radar</p>
+      <div class="hero-grid">
+        <div>
+          <h1>Spot the stocks leading or lagging SPY.</h1>
+          <p>
+            This scanner compares each ticker against <strong>SPY</strong> on the daily move,
+            the last 5-minute move, trend position versus SMAs, and intraday VWAP. It ranks
+            the strongest long and short candidates near the top.
+          </p>
+
+          <div class="hero-meta">
+            <span class="pill">Mode: <strong><%= dashboard[:mode].upcase %></strong></span>
+            <span class="pill">Refresh every <strong><%= dashboard[:refresh_every] %>s</strong></span>
+            <span class="pill">Updated <strong><%= time_ago_in_words(Time.zone.parse(dashboard[:as_of])) %> ago</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="summary-label">SPY Snapshot</span>
+          <% if dashboard[:spy] %>
+            <span class="summary-value"><%= number_to_currency(dashboard[:spy][:price]) %></span>
+            <p class="summary-subtle">
+              Day:
+              <span class="<%= dashboard[:spy][:day_change_pct] >= 0 ? "positive" : "negative" %>">
+                <%= number_to_percentage(dashboard[:spy][:day_change_pct], precision: 2) %>
+              </span>
+              |
+              5m:
+              <span class="<%= dashboard[:spy][:m5_change_pct] >= 0 ? "positive" : "negative" %>">
+                <%= number_to_percentage(dashboard[:spy][:m5_change_pct], precision: 2) %>
+              </span>
+            </p>
+          <% else %>
+            <p class="empty-state">SPY data is unavailable right now.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-grid">
+    <article class="card">
+      <span class="summary-label">Watchlist</span>
+      <span class="summary-value"><%= TrackedSymbol.active.count %></span>
+      <p class="summary-subtle">Symbols actively scanned each refresh cycle.</p>
+    </article>
+
+    <article class="card">
+      <span class="summary-label">Long Candidates</span>
+      <span class="summary-value positive"><%= dashboard[:longs].count %></span>
+      <p class="summary-subtle">Top names showing leadership against SPY.</p>
+    </article>
+
+    <article class="card">
+      <span class="summary-label">Short Candidates</span>
+      <span class="summary-value negative"><%= dashboard[:shorts].count %></span>
+      <p class="summary-subtle">Top names showing weakness against SPY.</p>
+    </article>
+
+    <article class="card">
+      <span class="summary-label">Feed Status</span>
+      <span class="summary-value <%= dashboard[:error].present? ? "negative" : "neutral" %>">
+        <%= dashboard[:error].present? ? "Issue" : "Healthy" %>
+      </span>
+      <p class="summary-subtle"><%= dashboard[:error].presence || "Scanner is ranking normally." %></p>
+    </article>
+  </section>
+
+  <section class="sections-grid">
+    <article class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>LONG Board</h2>
+          <div class="section-subtitle">Top relative strength names.</div>
+        </div>
+        <span class="tag tag-green">Bullish</span>
+      </div>
+
+      <div class="scan-list">
+        <% if dashboard[:longs].any? %>
+          <% dashboard[:longs].each do |signal| %>
+            <%= render "scan_card", signal: signal %>
+          <% end %>
+        <% else %>
+          <p class="empty-state">No long candidates passed the ranking right now.</p>
+        <% end %>
+      </div>
+    </article>
+
+    <article class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>SHORT Board</h2>
+          <div class="section-subtitle">Top relative weakness names.</div>
+        </div>
+        <span class="tag tag-red">Bearish</span>
+      </div>
+
+      <div class="scan-list">
+        <% if dashboard[:shorts].any? %>
+          <% dashboard[:shorts].each do |signal| %>
+            <%= render "scan_card", signal: signal %>
+          <% end %>
+        <% else %>
+          <p class="empty-state">No short candidates passed the ranking right now.</p>
+        <% end %>
+      </div>
+    </article>
+  </section>
+
+  <section class="watchlist-card">
+    <div class="watchlist-header">
+      <div>
+        <h2>Watchlist</h2>
+        <div class="watchlist-copy">Add the names you want the scanner to score each cycle.</div>
+      </div>
+      <span class="tag tag-amber"><%= dashboard[:mode] == "live" ? "API Live" : "Demo Data" %></span>
+    </div>
+
+    <div class="watchlist-grid">
+      <%= form_with model: TrackedSymbol.new, class: "watchlist-form" do |form| %>
+        <div>
+          <%= form.label :symbol, class: "field-label" %>
+          <%= form.text_field :symbol, class: "text-input", placeholder: "AAPL" %>
+        </div>
+
+        <div>
+          <%= form.label :company_name, class: "field-label" %>
+          <%= form.text_field :company_name, class: "text-input", placeholder: "Apple Inc. (optional)" %>
+        </div>
+
+        <%= form.submit "Add Symbol", class: "button" %>
+      <% end %>
+
+      <div class="watchlist-list">
+        <% TrackedSymbol.active.ordered.each do |tracked_symbol| %>
+          <div class="watchlist-row">
+            <div>
+              <div class="watchlist-symbol"><%= tracked_symbol.symbol %></div>
+              <div class="watchlist-company"><%= tracked_symbol.company_name.presence || "No company label" %></div>
+            </div>
+            <%= button_to "Remove", tracked_symbol_path(tracked_symbol), method: :delete, class: "button-inline" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="table-card">
+    <div class="table-header">
+      <div>
+        <h2>Full Ranking</h2>
+        <div class="table-note">Sorted by strongest score magnitude so leaders and laggards surface first.</div>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="scan-table">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Bias</th>
+            <th>Score</th>
+            <th>Day</th>
+            <th>D1 RS</th>
+            <th>M5 RS</th>
+            <th>VWAP</th>
+            <th>SMA20</th>
+            <th>SMA50</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% dashboard[:all].each do |signal| %>
+            <tr>
+              <td>
+                <strong><%= signal.symbol %></strong><br>
+                <span class="watchlist-company"><%= signal.company_name %></span>
+              </td>
+              <td><span class="score-chip <%= signal.bias %>"><%= signal.bias.to_s.upcase %></span></td>
+              <td><%= signal.score.round(1) %></td>
+              <td class="<%= signal.day_change_pct >= 0 ? "positive" : "negative" %>"><%= number_to_percentage(signal.day_change_pct, precision: 2) %></td>
+              <td class="<%= signal.d1_relative_strength >= 0 ? "positive" : "negative" %>"><%= number_to_percentage(signal.d1_relative_strength, precision: 2) %></td>
+              <td class="<%= signal.m5_relative_strength >= 0 ? "positive" : "negative" %>"><%= number_to_percentage(signal.m5_relative_strength, precision: 2) %></td>
+              <td><%= signal.above_vwap ? "Above" : "Below" %> (<%= number_to_currency(signal.vwap) %>)</td>
+              <td><%= signal.above_sma20 ? "Above" : "Below" %> (<%= number_to_currency(signal.sma20) %>)</td>
+              <td><%= signal.above_sma50 ? "Above" : "Below" %> (<%= number_to_currency(signal.sma50) %>)</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

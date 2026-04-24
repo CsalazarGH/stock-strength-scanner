@@ -1,0 +1,49 @@
+# Stock Strength Scanner
+
+A small Rails app for ranking watchlist names by relative strength and relative weakness versus `SPY`.
+
+It scores each symbol using:
+
+- `D1` relative strength versus SPY
+- `M5` relative strength versus SPY
+- alignment with SPY direction
+- price position versus `SMA20` and `SMA50`
+- price position versus intraday `VWAP`
+- whether the stock is up or down on the day
+
+The dashboard auto-refreshes and splits candidates into `LONG` and `SHORT` boards.
+
+## Stack
+
+- Ruby `4.0.3`
+- Rails `8.1.3`
+- SQLite
+- Importmap + Stimulus
+- Custom CSS
+
+## Setup
+
+```bash
+PATH="/Users/chrissalazar/Documents/Codex/2026-04-23/ok-is-github-connected-for-you/.rubies/ruby-4.0.3/bin:$PATH" bundle install
+PATH="/Users/chrissalazar/Documents/Codex/2026-04-23/ok-is-github-connected-for-you/.rubies/ruby-4.0.3/bin:$PATH" bundle exec rails db:prepare db:seed
+PATH="/Users/chrissalazar/Documents/Codex/2026-04-23/ok-is-github-connected-for-you/.rubies/ruby-4.0.3/bin:$PATH" bundle exec rails server
+```
+
+## Live API Mode
+
+Without an API key, the app runs in demo mode so the UI stays usable.
+
+To use live market data, set:
+
+```bash
+export TWELVE_DATA_API_KEY="your_key_here"
+export DASHBOARD_REFRESH_SECONDS=30
+```
+
+The app currently uses the Twelve Data `time_series` endpoint for both daily and 5-minute bars.
+
+## Notes
+
+- The watchlist is editable in the UI.
+- Default seeded symbols are in [db/seeds.rb](/Users/chrissalazar/Documents/Codex/2026-04-23/ok-is-github-connected-for-you/db/seeds.rb).
+- The ranking logic lives in [app/services/market_scanner.rb](/Users/chrissalazar/Documents/Codex/2026-04-23/ok-is-github-connected-for-you/app/services/market_scanner.rb).
