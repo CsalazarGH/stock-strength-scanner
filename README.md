@@ -45,6 +45,10 @@ export TWELVE_DATA_API_KEY="your_key_here"
 export DASHBOARD_REFRESH_SECONDS=30
 ```
 
+If your local Ruby hits TLS certificate errors on macOS, this app auto-falls back to
+Homebrew's CA bundle at `/opt/homebrew/etc/ca-certificates/cert.pem` when the default
+OpenSSL cert file is missing.
+
 The app currently uses the Twelve Data `time_series` endpoint for both daily and 5-minute bars.
 
 ## Notes
