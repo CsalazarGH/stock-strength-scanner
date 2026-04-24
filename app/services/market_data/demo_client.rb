@@ -1,5 +1,11 @@
 module MarketData
   class DemoClient
+    PREVIEW_LIMIT = 2
+
+    def initialize
+      @request_log = []
+    end
+
     def fetch_series(symbol:, interval:, outputsize:)
       seed = symbol.each_byte.sum + interval.each_byte.sum
       step = interval == "1day" ? 1.45 : 0.24
@@ -27,7 +33,26 @@ module MarketData
         }
       end
 
+      @request_log << {
+        provider: "Demo Generator",
+        symbol: symbol,
+        interval: interval,
+        outputsize: outputsize,
+        url: "demo://time_series?symbol=#{symbol}&interval=#{interval}&outputsize=#{outputsize}",
+        status: "ok",
+        meta: {
+          "symbol" => symbol,
+          "interval" => interval,
+          "timezone" => "America/New_York"
+        },
+        preview: points.first(PREVIEW_LIMIT)
+      }
+
       points
+    end
+
+    def request_log
+      @request_log.dup
     end
   end
 end

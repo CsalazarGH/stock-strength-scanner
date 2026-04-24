@@ -38,7 +38,8 @@ class MarketScanner
       spy: nil,
       longs: [],
       shorts: [],
-      all: []
+      all: [],
+      request_log: client.request_log
     }
   end
 
@@ -64,7 +65,8 @@ class MarketScanner
       spy: benchmark,
       longs: sorted.select { |signal| signal.bias == :long }.first(8),
       shorts: sorted.select { |signal| signal.bias == :short }.first(8),
-      all: sorted
+      all: sorted,
+      request_log: client.request_log
     }
   end
 

@@ -446,6 +446,57 @@ input {
   overflow-x: auto;
 }
 
+.debug-list {
+  display: grid;
+  gap: 14px;
+}
+
+.debug-card {
+  background: rgba(10, 21, 37, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.debug-header {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.debug-url {
+  background: rgba(8, 15, 29, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  padding: 12px;
+}
+
+.debug-url code {
+  color: #d8e6fb;
+  font-family: "SF Mono", "Monaco", monospace;
+  font-size: 0.84rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.debug-pre {
+  background: rgba(8, 15, 29, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 12px;
+  color: #d8e6fb;
+  font-family: "SF Mono", "Monaco", monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  margin: 0 0 10px;
+  overflow-x: auto;
+  padding: 12px;
+  white-space: pre-wrap;
+}
+
 .scan-table {
   border-collapse: collapse;
   min-width: 820px;

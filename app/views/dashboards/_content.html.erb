@@ -193,4 +193,41 @@
       </table>
     </div>
   </section>
+
+  <section class="table-card">
+    <div class="table-header">
+      <div>
+        <h2>API Debug</h2>
+        <div class="table-note">The exact requests and parsed preview rows used by the latest scan.</div>
+      </div>
+    </div>
+
+    <% if dashboard[:request_log].present? %>
+      <div class="debug-list">
+        <% dashboard[:request_log].each do |request| %>
+          <article class="debug-card">
+            <div class="debug-header">
+              <div>
+                <strong><%= request[:symbol] %></strong>
+                <span class="watchlist-company"><%= request[:interval] %> via <%= request[:provider] %></span>
+              </div>
+              <span class="tag tag-amber"><%= request[:status] %></span>
+            </div>
+
+            <div class="debug-url"><code><%= request[:url] %></code></div>
+
+            <% if request[:meta].present? %>
+              <pre class="debug-pre"><%= JSON.pretty_generate(request[:meta]) %></pre>
+            <% end %>
+
+            <% if request[:preview].present? %>
+              <pre class="debug-pre"><%= JSON.pretty_generate(request[:preview]) %></pre>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="empty-state">No request history available yet.</p>
+    <% end %>
+  </section>
 </div>
